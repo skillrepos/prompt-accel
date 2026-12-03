@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 warmup.py – Pre-loads the granite4:3b model into Ollama so that subsequent
-lab operations (simple_prompt_runner, cot_runner, rag_prompt_runner,
-react_weather_agent, agent.py, mcp_client_agent.py) feel fast.
+lab operations (agent.py, mcp_client_agent.py and the scripts under
+prompting/structured, prompting/evals and prompting/security) feel fast.
 Run from the repo root:
     python scripts/warmup.py
 What it does

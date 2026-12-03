@@ -1,4 +1,4 @@
-# mcp_client_agent.py – FastMCP 2.11.x & Ollama, robust + timeouts + retries
+# mcp_client_agent.py - MCP client (FastMCP 4.x) + Ollama, with timeouts and retries
 import asyncio, json, typing
 import httpx
 
@@ -10,7 +10,7 @@ GREEN = "\033[92m"    # Bright green for responses
 RESET = "\033[0m"     # Reset color
 
 # MCP server endpoint (streamable HTTP)
-SERVER_URL = "http://127.0.0.1:8000/mcp/"
+SERVER_URL = "http://127.0.0.1:8000/mcp"
 
 # Ollama chat endpoint
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
@@ -74,21 +74,16 @@ async def call_ollama(system_prompt: str, user_input: str, model: str) -> str:
 
 async def main():
     async with Client(SERVER_URL) as client:
-        # Discover prompts/tools (support wrapper objects OR raw lists)
+        # Discover the server's prompts (support wrapper objects OR raw lists)
         prompt_list = await client.list_prompts()
-        tool_list = await client.list_tools()
-
         prompts = getattr(prompt_list, "prompts", prompt_list)
-        tools = getattr(tool_list, "tools", tool_list)
 
         def _name(x):
             return getattr(x, "name", x.get("name") if isinstance(x, dict) else str(x))
 
         prompt_names = [_name(p) for p in prompts]
-        tool_names = [_name(t) for t in tools]
 
-        print(f"{BLUE}Available prompts: {', '.join(prompt_names)}{RESET}")
-        print(f"{BLUE}Available tools: {', '.join(tool_names)}{RESET}\n")
+        print(f"{BLUE}Available prompts: {', '.join(prompt_names)}{RESET}\n")
 
         # Request model resource from server (robust to varying shapes)
         model_res = await client.read_resource("resource://model")
@@ -121,12 +116,20 @@ async def main():
             print(f"Warm-up skipped due to: {type(e).__name__}: {e!r}")
 
         while True:
-            cmd = input("\nEnter function name (or 'exit'): ").strip().lower()
+            # Ask the server again each time, so prompts added on the server show up
+            try:
+                prompt_list = await client.list_prompts()
+                prompts = getattr(prompt_list, "prompts", prompt_list)
+                prompt_names = [_name(p) for p in prompts]
+            except Exception as e:
+                print(f"Could not refresh prompt list ({type(e).__name__}); using the last one.")
+
+            cmd = input(f"\nEnter prompt name ({', '.join(prompt_names)}) or 'exit': ").strip().lower()
             if cmd == "exit":
                 break
 
-            if cmd not in tool_names:
-                print("Unknown function:", cmd)
+            if cmd not in prompt_names:
+                print("Unknown prompt:", cmd)
                 continue
 
             user_input = input("Enter input text: ").strip()
@@ -134,8 +137,8 @@ async def main():
                 continue
 
             try:
-                # Get the prompt template for this function from the server
-                print(f"{BLUE}Requesting prompt for function: {cmd}{RESET}")
+                # Get the filled-in prompt for this name from the server
+                print(f"{BLUE}Requesting prompt: {cmd}{RESET}")
                 # Pass the actual user input as the 'text' argument
                 prompt_result = await client.get_prompt(cmd, arguments={"text": user_input})
 

@@ -22,10 +22,13 @@ def chat(
     host: str = DEFAULT_HOST,
     temperature: float = 0.2,
     num_predict: int = 512,
-    timeout_s: int = 60,
+    timeout_s: int = 180,
+    format: Optional[Any] = None,
 ) -> str:
     """
     Simple wrapper around Ollama /api/chat.
+    format: optional JSON schema (dict) or "json". When given, Ollama forces
+    the reply to match it (structured outputs).
     """
     url = f"{host}/api/chat"
     payload: Dict[str, Any] = {
@@ -34,6 +37,8 @@ def chat(
         "options": {"temperature": temperature, "num_predict": num_predict},
         "stream": False,
     }
+    if format is not None:
+        payload["format"] = format
     try:
         resp = requests.post(url, json=payload, timeout=timeout_s)
         resp.raise_for_status()
@@ -49,7 +54,7 @@ def generate(
     host: str = DEFAULT_HOST,
     temperature: float = 0.2,
     num_predict: int = 512,
-    timeout_s: int = 60,
+    timeout_s: int = 180,
 ) -> str:
     """
     Wrapper around Ollama /api/generate for quick prompt experiments.

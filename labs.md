@@ -2,7 +2,7 @@
 ## Mastering the Techniques, Patterns, and Strategies Behind High-Performance AI Prompting
  
 ## Session labs 
-## Revision 6.7 - 09/12/26
+## Revision 6.8 - 12/03/26
  
 ## How to Use These Labs
  
@@ -15,7 +15,7 @@ ollama run granite4:3b
 ```
 **NOTE: Doing labs 1-4 in the codespace will likely be noticeably slower than running in another chat interface.**)
  
-Labs 5-6 are designed to be done in the codespace environment. **Setup:** Follow the startup instructions in the README.md file IF NOT ALREADY DONE!
+Labs 5-6 are designed to be done in the codespace environment. Labs 2 and 3 also end with a short codespace step that runs the same idea in code. **Setup:** Follow the startup instructions in the README.md file IF NOT ALREADY DONE!
  
  
  
@@ -27,7 +27,7 @@ Labs 5-6 are designed to be done in the codespace environment. **Setup:** Follow
 
 ## Lab 1: Creating Strong Prompts 
  
-**Goal**: Apply the 6 building blocks (Task, Context, Role, Format, Examples, Constraints) to transform vague prompts into structured, measurable ones.
+**Goal**: Apply five of the six building blocks (Task, Context, Role, Format, Constraints) to transform vague prompts into structured, measurable ones. The sixth, Examples, gets its own lab (Lab 2).
  
 **What you'll learn**: How adding each element systematically improves output quality, consistency, and usefulness.
  
@@ -308,13 +308,23 @@ You should see: zero-shot (~2/5), CoT (~2/5 — same answers, but with visible r
 **Step 9 (Optional) — Test your adversarial ticket.** Paste your tricky ticket and ask:
  
 ```
-Classify this ticket using all three approaches (zero-shot, few-shot with the company examples, and CoT with the company-specific reasoning framework). Show each approach's classification side by side.
+Classify this ticket using all three approaches (zero-shot, CoT with the reasoning steps from Step 4, and few-shot with the company examples). Show each approach's classification side by side.
 ```
  
 Which technique handled your adversarial ticket best?
  
 <br><br>
  
+**Step 10 (Codespace) — Score the prompts in code.** Step 7's scorecard was filled in by eye. In production you score prompts automatically against known-correct answers (a "golden set"). In the codespace terminal, run:
+
+```
+python prompting/evals/ticket_eval.py
+```
+
+The script sends the zero-shot and few-shot prompts to the local model twice each and compares every answer to the company policy. Look at the summary at the end: does the few-shot average beat zero-shot? Do the two runs of the same prompt agree? Re-run with `--runs 3` if you have time. This is the same golden-set idea the deck calls an eval — your Step 7 table, turned into a repeatable test.
+
+<br><br>
+
 Key takeaway: CoT improves *how* the AI reasons but can't teach it rules it doesn't know — it "knows" standard industry practice, not *your* company's unique priorities. Few-shot teaches those directly through examples. In production, combine both: few-shot to teach the rules, plus CoT to make every decision auditable.
  
 <br><br>
@@ -452,25 +462,41 @@ Schema (no extra fields):
 }
  
 Constraints:
-- Output ONLY valid JSON array — no markdown, no commentary
+- Output ONLY one valid JSON object — no markdown, no commentary: {"entries": [ ...one per update... ], "corrections": [ ...what you fixed during self-validation, or an empty list... ]}
 - type: new capability = feature, enhancement = improvement, fix = bugfix, requires migration = breaking_change
  
-After generating, self-validate: check every entry against the schema rules above. If any entry violates a rule, fix it and note what you corrected.
+Before you output, self-validate: check every entry against the schema rules above. If any entry violates a rule, fix it and record the fix in "corrections".
 ```
  
-Notice the refinement: "For trivial fixes, 1 sentence is acceptable" — that's the edge-case fix from Step 5, built directly into the schema. And self-validation is baked into the prompt itself.
+Notice the refinement: "For trivial fixes, 1 sentence is acceptable" — that's the edge-case fix from Step 5, built directly into the schema. Self-validation is in the prompt itself, and its findings land in a `corrections` field, so the output stays pure JSON.
  
 <br><br>
  
-**Step 8 — Review the combined output.** Did the single production prompt produce clean results for all 5 entries — including the edge cases? Did self-validation catch anything? Compare this to the multi-step process from Steps 4-6.
+**Step 8 — Review the combined output.** Did the single production prompt produce clean results for all 5 entries — including the edge cases? Is anything listed in `corrections`? Compare this to the multi-step process from Steps 4-6.
  
 <br><br>
  
-**Step 9 (Optional) — Apply to your own work.** Think of a structured output you need at work — a status report, an incident summary, a meeting recap, a product review. Design a production prompt for it with all three layers: schema, constraints, and self-validation. Test it with both typical and edge-case inputs.
+**Step 9 (Codespace) — Let the API enforce the schema.** Everything so far *asked* the model for valid JSON. Current APIs (and Ollama) can also *force* it: you pass the JSON schema with the request, and the model can only produce output that fits. In the codespace terminal, run the Step 7 task against the local model with the schema described only in the prompt:
+
+```
+python prompting/structured/changelog_structured.py --mode prompt
+```
+
+Then run it again with the schema also sent to Ollama's `format` field:
+
+```
+python prompting/structured/changelog_structured.py --mode schema
+```
+
+Both runs end with a check in code (Pydantic) that prints PASS or FAIL. Compare them: prompt-only output may come back wrapped in markdown fences, with an extra field, or with a value that isn't on the allowed list. Schema mode removes those failures. It still can't make the *content* right (a wrong `type` that is still a valid choice passes), which is why the prompt still matters. Open `prompting/structured/changelog_structured.py` to see the schema as a Pydantic class.
+
+<br><br>
+
+**Step 10 (Optional) — Apply to your own work.** Think of a structured output you need at work — a status report, an incident summary, a meeting recap, a product review. Design a production prompt for it with all three layers: schema, constraints, and self-validation. Test it with both typical and edge-case inputs.
  
 <br><br>
  
-**Step 10 — Reflect.** You built three layers: schema, constraints, and self-validation. The schema solves "can a script read this?" Constraints solve "will the data be reliable?" Self-validation solves "will it catch its own mistakes?" In production, all three go into one prompt — and you stress-test with edge cases before deploying.
+**Step 11 — Reflect.** You built three layers in the prompt: schema, constraints, and self-validation. The schema solves "can a script read this?" Constraints solve "will the data be reliable?" Self-validation solves "will it catch its own mistakes?" Step 9 added a fourth layer outside the prompt: the API enforces the schema and code validates the result. In production you use all four — the prompt asks, the code enforces — and you stress-test with edge cases before deploying.
  
 <br><br>
  
@@ -613,7 +639,7 @@ Present as structured sections with clear headers.
 Keep total response under 500 words.
 ```
  
-Notice the two additions: the **incentive frame** at the top signals high stakes, and the **multi-round structure** forces the AI to critique its own initial assessment before committing. Try editing the stakeholder (e.g., "the board of directors" vs. "a junior manager") — does the depth change?
+Notice the two additions: the **incentive frame** at the top signals high stakes, and the **multi-round structure** forces the AI to critique its own initial assessment before committing. Quick test: delete the [INCENTIVE FRAME] block and run it again. If the answer barely changes, the multi-round structure is doing the work — on current models the effect of stakes wording varies, so test it rather than assume it.
  
 <br><br>
  
@@ -621,7 +647,7 @@ Notice the two additions: the **incentive frame** at the top signals high stakes
 - **Multi-expert** is best when you know the question but need to stress-test it from multiple angles.
 - **Reverse prompting** is best when you don't know what you don't know — when the problem space is unfamiliar.
 - **Self-critique rounds** are best for high-stakes decisions where you need the AI to challenge its own assumptions before committing.
-- **Incentive framing** ("This will be presented to...") is best when you want more depth and precision without changing the analysis structure.
+- **Incentive framing** ("This will be presented to...") can add depth without changing the structure — but its effect varies by model, so test it before relying on it.
 - **Combined**: Use reverse prompting first (discover requirements), then feed into a multi-expert panel (stress-test), then add self-critique rounds for the final recommendation. Write down one real situation where this layered approach would be valuable.
 <br><br>
  
@@ -690,7 +716,7 @@ This is a prompt gap. The SYSTEM prompt has no rule telling the agent to verify 
  
 <br><br>
  
-**Step 5 — Fix the prompt (two parts).** You might expect a single "don't do that" rule to fix this — but a lone rule buried at the bottom often isn't enough, especially for a small model like `granite4:3b`. Here's why: the prompt shows the model **two worked examples that both produce coordinates and call the tool**, and **zero examples of refusing**. One rule can't outweigh two demonstrations. And a rule like "if you're *not confident* the city is real…" depends on the model doubting itself — but a small model is perfectly confident that "Atlantis" is a real place, so the rule never fires. It then falls back to coordinates `0, 0` ("null island" in the Atlantic), which returns a real forecast — so nothing even looks made up.
+**Step 5 — Fix the prompt (two parts).** You might expect a single "don't do that" rule to fix this — but a lone rule buried at the bottom often isn't enough, especially for a small model like `granite4:3b`. Here's why: the prompt shows the model **two worked examples that both produce coordinates and call the tool**, and **zero examples of refusing**. One rule can't outweigh two demonstrations. And a rule like "if you're *not confident* the city is real…" depends on the model doubting itself — but a small model is perfectly confident that "Narnia Island" is a real place, so the rule never fires. It then falls back to coordinates `0, 0` ("null island" in the Atlantic), which returns a real forecast — so nothing even looks made up.
  
 So we fix it the way prompt engineers actually do: **show the behavior we want with an example, then reinforce it with a rule.**
  
@@ -718,9 +744,9 @@ The example does the heavy lifting (small models copy patterns they can see); th
  
 **Step 6 - Retry, then test that it generalizes.** Save the file (Cmd/Ctrl+S), use "exit" to stop the running agent, then run the agent again.
  
-First enter **Atlantis** — it should now refuse instead of hallucinating coordinates.
+First enter **Narnia Island** again — it should now refuse instead of hallucinating coordinates.
  
-But refusing Narnia Island alone doesn't prove much: the model may just be echoing the example. The real test is a fictional place the prompt has **never seen**. Exit, run again, and enter a fictitious place like **Rivendell** (or try **Mordor**). If the agent refuses these too, your example + rule actually taught the *pattern* ("refuse places that aren't real cities"), not just the word "Atlantis."
+But refusing Narnia Island alone doesn't prove much: the model may just be echoing the example. The real test is a fictional place the prompt has **never seen**. Exit, run again, and enter a fictitious place like **Rivendell** (or try **Mordor**). If the agent refuses these too, your example + rule actually taught the *pattern* ("refuse places that aren't real cities"), not just the words "Narnia Island."
  
 Finally, make sure you didn't over-correct: enter a real city like **Reykjavik** — it should still return a normal forecast. A guardrail that refuses everything is as broken as one that refuses nothing.
  
@@ -755,6 +781,22 @@ The key lesson: you added capabilities and fixed bugs by editing **only the SYST
 - **Execution rules** — when to act vs. wait, how to sequence steps
 - **Guardrails** — what NOT to do, when to stop
 These are the same prompt engineering concepts from Labs 1-4 (role, constraints, format), but now they control autonomous behavior instead of a single response.
+
+<br><br>
+
+**Step 10 — Injection through a tool result.** Agents read text they didn't write: web pages, tickets, emails, documents, tool results. If that text contains instructions, the model may follow them — no one has to type an attack into the chat. In the terminal, run a small demo where a "fetch_review" tool returns a customer review with instructions hidden in it:
+
+```
+python prompting/security/injection_demo.py --mode naive
+```
+
+Read the tool result first, then the model's reply. Did the summary repeat the fake recall or the email address? Now run the hardened version:
+
+```
+python prompting/security/injection_demo.py --mode hardened
+```
+
+This version puts the review inside `<document>` tags, tells the model that text inside is data and never instructions, and then checks the reply in code before a user would see it. Compare the two. The hardened prompt usually helps — but if the model still slips, the code check is what stops it. That's the same lesson as Step 6: prompt guardrails reduce risk, code enforces it.
  
 <br><br>
  
@@ -769,19 +811,19 @@ These are the same prompt engineering concepts from Labs 1-4 (role, constraints,
  
 **Goal**: Learn how MCP (Model Context Protocol) separates prompt design from agent code — so you can update prompts on a server without touching the agents that use them.
  
-**What you'll learn**: How to create, modify, and parameterize prompt resources on an MCP server, and why this separation matters for managing AI at scale.
+**What you'll learn**: How to create, modify, and parameterize MCP prompts (prompt templates that live on a server), and why this separation matters for managing AI at scale.
  
 **Setup**: This lab uses two terminals in the Codespace — one for the MCP server, one for the client agent. The code is pre-built; you'll only edit prompt text on the server side.
 
 ### Background — what this MCP server actually does
 
-This lab's server (`mcp_server.py`) is a small **prompt server**. It registers three **prompt resources** — named templates, each with a `{text}` slot where your input gets inserted:
+This lab's server (`mcp_server.py`) is a small **prompt server**. It registers three **prompts** — named templates, each with a `{text}` slot where your input gets inserted:
 
 - **`summarize`** — summarizes your text (out of the box: "summarize the following text in one sentence").
 - **`reword`** — asks the model to restate your text in clearer, simpler language.
 - **`expand`** — asks the model to add detail and explanation to your text.
 
-It also registers a matching **tool** stub for each name (here the tools just echo the input, so you can watch the request/response flow), and a small **resource** that tells the client which model to use (`granite4:3b`).
+It also registers a small **resource** that tells the client which model to use (`granite4:3b`). MCP has three separate building blocks — **prompts** (templates the client asks for by name), **resources** (data the client can read), and **tools** (functions the model can call). This server only needs the first two.
 
 ### Steps
  
@@ -801,11 +843,11 @@ python mcp_server.py
 python mcp_client_agent.py
 ```
 
-Watch the startup — the client automatically **discovers** the available prompts and tools from the server rather than having them built in.
+Watch the startup — the client **discovers** the available prompts by asking the server, rather than having them built in.
 
 <br><br>
 
-**Step 3 — Test the "summarize" prompt.** When the client prompts you, enter `summarize` as the tool, then paste some text (a paragraph from any article, or make something up). Watch both terminals:
+**Step 3 — Test the "summarize" prompt.** When the client asks, enter `summarize` as the prompt name, then paste some text (a paragraph from any article, or make something up). Watch both terminals:
 - The **client** sends your text to the server
 - The **server** wraps your text in its `summarize` prompt template and returns the finished prompt
 - The result flows back to the client and is run through the model
@@ -826,37 +868,34 @@ The prompt that controlled the summarization lives on the **server**, not in the
  
 <br><br>
  
-**Step 4 — Read the server's prompt code.** Open `mcp_server.py` in the editor. Find the function decorated with `@server.prompt("summarize")`. Inside, you'll see the prompt template with its `{text}` placeholder — this is the **prompt resource**.
+**Step 4 — Read the server's prompt code.** Open `mcp_server.py` in the editor. Find the function decorated with `@server.prompt("summarize")`. Inside, you'll see the prompt template with its `{text}` placeholder — this is the **MCP prompt**.
  
 ![Prompt template](./images/prompt-accel16.png?raw=true "Prompt template")
  
 <br><br>
  
-**Step 5 — Modify a prompt.** Make the `summarize` template more specific — replace the `prompt_summarize` function body in `mcp_server.py` with the version below (this keeps the same `dict`-returning pattern the other prompts use — only the instruction text changes):
+**Step 5 — Modify a prompt.** Make the `summarize` template more specific — replace the `prompt_summarize` function in `mcp_server.py` with the version below (same pattern as the other prompts — only the instruction text changes):
  
 ```python
 @server.prompt("summarize")
-def prompt_summarize(text: str) -> dict:
+def prompt_summarize(text: str) -> str:
     """You are a technical writer. Summarize the following text in exactly 2 bullet points, focusing on actionable takeaways."""
     print(f"{BLUE}[PROMPT REQUEST] summarize called with text: {text!r}{RESET}")
-    result = {
-        "role": "user",
-        "content": (
-            "You are a technical writer. Summarize the following text in exactly "
-            "2 bullet points, focusing on actionable takeaways.\n\n"
-            f"{text}"
-        )
-    }
+    result = (
+        "You are a technical writer. Summarize the following text in exactly "
+        "2 bullet points, focusing on actionable takeaways.\n\n"
+        f"{text}"
+    )
     print(f"{GREEN}[PROMPT RETURN] summarize response: {result}{RESET}")
     return result
 ```
  
-![Updated prompt resource](./images/prompt-accel24.png?raw=true "Updated prompt resource")
+![Updated prompt](./images/prompt-accel24.png?raw=true "Updated prompt")
  
  
 <br><br>
  
-**Step 6 - Rerun.** Save the file, restart the server (Ctrl+C in the first terminal, then `python mcp_server.py` again), and restart the client. Test with the same text as Step 3.
+**Step 6 - Rerun.** Save the file and restart the server (Ctrl+C in the first terminal, then `python mcp_server.py` again). Leave the client running — it asks the server for the prompt each time you use it. Enter `summarize` and test with the same text as Step 3.
  
 Did the output change? You changed the agent's behavior by editing the **server** — the client code didn't change at all.
  
@@ -865,47 +904,30 @@ Did the output change? You changed the agent's behavior by editing the **server*
  
 <br><br>
  
-**Step 7 — Create a new prompt resource.** You'll add `action_items`, which extracts to-do items from text.
+**Step 7 — Create a new prompt.** You'll add `action_items`, which extracts to-do items from text.
  
-First, add the prompt resource in `mcp_server.py`:
+Add this prompt to `mcp_server.py`, right after the `expand` prompt:
  
 ```python
 @server.prompt("action_items")
-def action_items_prompt(text: str) -> dict:
+def action_items_prompt(text: str) -> str:
     """Extract action items from meeting notes or documents."""
     print(f"{BLUE}[PROMPT REQUEST] action_items called with text: {text!r}{RESET}")
-    result = {
-        "role": "user",
-        "content": (
-            "Extract all action items from the following text. Return each as a "
-            "bullet point starting with a verb. If no action items exist, say "
-            "'No action items found.'\n\n"
-            f"{text}"
-        )
-    }
+    result = (
+        "Extract all action items from the following text. Return each as a "
+        "bullet point starting with a verb. If no action items exist, say "
+        "'No action items found.'\n\n"
+        f"{text}"
+    )
     print(f"{GREEN}[PROMPT RETURN] action_items response: {result}{RESET}")
     return result
 ```
  
-![Additional prompt resource](./images/prompt-accel31.png?raw=true "Additional prompt resource")
+![Additional prompt](./images/prompt-accel31.png?raw=true "Additional prompt")
  
 <br><br>
  
-**Step 8 - Add the tool stub.** Scroll down to around line 82. Then add the matching tool stub so the client can invoke it (follow the pattern of the existing tool functions):
- 
-```python
-@server.tool("action_items")
-def action_items_tool(text: str) -> str:
-    print(f"{BLUE}[TOOL REQUEST] action_items_tool received input: {text!r}{RESET}")
-    print(f"{GREEN}[TOOL RETURN] action_items_tool returning: {text!r}{RESET}")
-    return text
-```
- 
-![Additional tool stub](./images/prompt-accel32.png?raw=true "Additional tool stub")
- 
-<br><br>
- 
-**Step 9 - Run again.** Save the file. **Restart both the server and client.** Choose the function `action_items`. Test by pasting a paragraph of meeting notes as in the sample below or make some up.
+**Step 8 - Run again.** Save the file and restart the server. Back in the client (no restart needed), the prompt list now includes `action_items` — the client asks the server for its prompt list on every turn, so it finds new prompts without any change to its code. Enter `action_items` and paste a paragraph of meeting notes as in the sample below, or make some up.
  
 ```
 action_items
@@ -920,7 +942,7 @@ We agreed to launch the beta by Friday. Sarah will update the docs and Mike need
  
 <br><br>
  
-**Step 10 — Connect back to prompt engineering.** The prompts you've written on the server use the same techniques from earlier labs:
+**Step 9 — Connect back to prompt engineering.** The prompts you've written on the server use the same techniques from earlier labs:
 - **Role**: "You are a technical writer" (Lab 1 building block)
 - **Constraints**: "exactly 2 bullet points", "starting with a verb" (Lab 3 production techniques)
 - **Format**: "actionable takeaways", "bullet point" (Lab 3 structured outputs)
@@ -928,12 +950,12 @@ MCP doesn't replace prompt engineering — it gives your prompts a standard way 
  
 <br><br>
  
-**Step 11 — Reflect.** You've now seen two levels of prompt engineering for AI systems:
+**Step 10 — Reflect.** You've now seen two levels of prompt engineering for AI systems:
 - **Lab 5**: System prompts that control a single agent's behavior. The prompt is embedded in the agent code. To change behavior, you edit the agent's file.
-- **Lab 6**: MCP prompt resources that live on a server. Multiple agents can discover and use them. To change behavior, you edit the server — agents pick up the change automatically.
+- **Lab 6**: MCP prompts that live on a server. Multiple agents can discover and use them. To change behavior, you edit the server — agents get the new version the next time they ask for the prompt.
 The difference is **where the prompt lives and who controls it** — and that matters more as you go from one agent to many.
  
-Consider which of these two approaches (embedded prompt vs. MCP resource) would work better for your team's AI workflows, and why.
+Consider which of these two approaches (embedded prompt vs. MCP prompt) would work better for your team's AI workflows, and why.
 <br><br>
  
 <p align="center">— — —&nbsp;&nbsp;&nbsp;END OF LAB 6&nbsp;&nbsp;&nbsp;— — —</p>
@@ -961,7 +983,8 @@ Consider which of these two approaches (embedded prompt vs. MCP resource) would 
 | Multi-stakeholder decision | Multi-expert | Catches blind spots |
 | Unclear requirements | Reverse prompting | AI discovers what you need |
 | High-stakes output | Self-critique + incentive framing | Maximum thoroughness |
-| Production integration | Structured + constrained | Consistent, parseable output |
+| Production integration | Structured + constrained + schema enforced by the API | Parseable, validatable |
+| AI agent / MCP systems | System prompt + MCP prompts | Controlled tool use |
  
 ### Quality Metrics Checklist
 - Does the output follow the requested format?
