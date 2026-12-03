@@ -2,7 +2,7 @@
  
 These instructions are for anyone who can't use the GitHub Codespace (or the Docker/Dev Container setup in `README-vscode.md`) and needs to run **Lab 5 (Prompting for an AI Agent)** and **Lab 6 (Working with Prompts in MCP)** directly on their own Windows or Mac machine.
  
-Only Labs 5 and 6 need this — they're the two labs that run real code (`agent.py`, `mcp_server.py`, `mcp_client_agent.py`) against a local LLM served by [Ollama](https://ollama.com). Labs 1–4 don't require any of this setup.
+Labs 5 and 6 need this — they run real code (`agent.py`, `mcp_server.py`, `mcp_client_agent.py`) against a local LLM served by [Ollama](https://ollama.com). The main steps of Labs 1–4 don't need it, but the optional code steps at the end of Lab 2 (Step 10) and Lab 3 (Step 9) use the same setup.
  
 No Docker and no Dev Containers extension needed — just Python and Ollama installed natively.
  
@@ -140,7 +140,7 @@ Follow `labs.md` as written — the only difference from the Codespace is that y
 ```
 python agent.py       # macOS/Linux: python3 agent.py
 ```
-Follow Steps 1–9 in `labs.md` exactly as written, editing the `SYSTEM` prompt in your local copy of `agent.py`.
+Follow Steps 1–10 in `labs.md` exactly as written, editing the `SYSTEM` prompt in your local copy of `agent.py`. Step 10 runs `python prompting/security/injection_demo.py` from the repo root.
  
 ### Lab 6 — Working with Prompts in MCP
 This lab needs **two terminals**, both with `py_env` activated:
@@ -153,7 +153,7 @@ Terminal 2:
 ```
 python mcp_client_agent.py
 ```
-Follow Steps 1–11 in `labs.md`, editing `mcp_server.py` locally and restarting both terminals when instructed.
+Follow Steps 1–10 in `labs.md`, editing `mcp_server.py` locally. When you change the server, restart only the server (Terminal 1); leave the client running — it asks the server for its prompt list each time.
  
 ---
  

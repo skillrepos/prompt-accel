@@ -2,7 +2,7 @@
 ## Mastering the Techniques, Patterns, and Strategies Behind High-Performance AI Prompting
  
 ## Session labs 
-## Revision 6.8 - 12/03/26
+## Revision 6.9 - 12/03/26
  
 ## How to Use These Labs
  
@@ -74,7 +74,7 @@ Task: Explain the three main service models of cloud computing (IaaS, PaaS, SaaS
 Context: The audience is a group of small business owners evaluating whether to migrate from on-premises servers. They have no technical background.
 ```
  
-Compare: Do you notice analogies or a different communication style?
+Compare: Do you notice analogies or a different communication style? (A role mainly changes tone and audience fit. Studies of current models find that "expert" roles don't make factual answers more accurate.)
  
 <br><br>
  
@@ -716,7 +716,7 @@ This is a prompt gap. The SYSTEM prompt has no rule telling the agent to verify 
  
 <br><br>
  
-**Step 5 — Fix the prompt (two parts).** You might expect a single "don't do that" rule to fix this — but a lone rule buried at the bottom often isn't enough, especially for a small model like `granite4:3b`. Here's why: the prompt shows the model **two worked examples that both produce coordinates and call the tool**, and **zero examples of refusing**. One rule can't outweigh two demonstrations. And a rule like "if you're *not confident* the city is real…" depends on the model doubting itself — but a small model is perfectly confident that "Narnia Island" is a real place, so the rule never fires. It then falls back to coordinates `0, 0` ("null island" in the Atlantic), which returns a real forecast — so nothing even looks made up.
+**Step 5 — Fix the prompt (two parts).** You might expect a single "don't do that" rule to fix this — but a lone rule buried at the bottom often isn't enough, especially for a small model like `granite4:3b`. Here's why: the prompt shows the model **a worked example that produces coordinates and calls the tool**, and **zero examples of refusing**. One rule can't outweigh a demonstration. And a rule like "if you're *not confident* the city is real…" depends on the model doubting itself — but a small model is perfectly confident that "Narnia Island" is a real place, so the rule never fires. It then falls back to coordinates `0, 0` ("null island" in the Atlantic), which returns a real forecast — so nothing even looks made up.
  
 So we fix it the way prompt engineers actually do: **show the behavior we want with an example, then reinforce it with a rule.**
  
@@ -982,7 +982,7 @@ Consider which of these two approaches (embedded prompt vs. MCP prompt) would wo
 | Complex reasoning | Chain of Thought | Better, auditable multi-step reasoning |
 | Multi-stakeholder decision | Multi-expert | Catches blind spots |
 | Unclear requirements | Reverse prompting | AI discovers what you need |
-| High-stakes output | Self-critique + incentive framing | Maximum thoroughness |
+| High-stakes output | Self-critique rounds (test any incentive framing) | Maximum thoroughness |
 | Production integration | Structured + constrained + schema enforced by the API | Parseable, validatable |
 | AI agent / MCP systems | System prompt + MCP prompts | Controlled tool use |
  

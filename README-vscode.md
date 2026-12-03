@@ -49,7 +49,7 @@ Click here ➡️  [![Open in Dev Containers](https://img.shields.io/static/v1?l
 
 **3. Wait for the container to build and initialize.**
 
-This will take several minutes the first time as it pulls the base image, installs features (Docker, GitHub CLI, Python, Node.js), and runs the post-creation setup scripts to configure the Python environment and install dependencies.
+This will take several minutes the first time as it pulls the base image, installs features (GitHub CLI, Python, Node.js), and runs the post-creation setup scripts to configure the Python environment and install dependencies.
 
 It will look similar to a log output in the terminal while the container is being built and configured.
 
