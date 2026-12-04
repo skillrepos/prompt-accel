@@ -129,6 +129,14 @@ async def main():
                 break
 
             if cmd not in prompt_names:
+                # The server may have changed while we waited for input - ask again
+                try:
+                    prompt_list = await client.list_prompts()
+                    prompts = getattr(prompt_list, "prompts", prompt_list)
+                    prompt_names = [_name(p) for p in prompts]
+                except Exception:
+                    pass
+            if cmd not in prompt_names:
                 print("Unknown prompt:", cmd)
                 continue
 

@@ -2,7 +2,7 @@
 ## Mastering the Techniques, Patterns, and Strategies Behind High-Performance AI Prompting
  
 ## Session labs 
-## Revision 6.9 - 12/03/26
+## Revision 7.0 - 12/04/26
  
 ## How to Use These Labs
  
@@ -229,7 +229,7 @@ Ticket 4: "None of our 25-person team can access the platform since 8 AM. We hav
 Ticket 5: "I was charged $45 twice this month. Can someone look into this?"
 ```
  
-Compare to zero-shot. You'll likely find CoT produces **the same classifications** — the reasoning is now *visible*, but the answers don't improve. The errors aren't sloppy thinking; they're **missing domain knowledge**. The AI reasons fine about blast radius and business impact, but it has no way to know this company treats competitor mentions as P1, or that single-user data loss is only P3 because of automated backups.
+Compare to zero-shot. You'll likely find CoT still gets most tickets wrong — sometimes with the same answers, sometimes with different ones. The reasoning is now *visible*, but the answers don't get better. The errors aren't sloppy thinking; they're **missing domain knowledge**. The AI reasons fine about blast radius and business impact, but it has no way to know this company treats competitor mentions as P1, or that single-user data loss is only P3 because of automated backups.
  
 <br><br>
  
@@ -297,7 +297,7 @@ Compare all three tables. Few-shot should nail all 5 — the examples directly t
  
 <br><br>
  
-You should see: zero-shot (~2/5), CoT (~2/5 — same answers, but with visible reasoning), few-shot (5/5). CoT adds **auditability**, but not **accuracy** when the problem is missing domain knowledge. Only few-shot — which transfers the company's actual rules through examples — closes the gap.
+Typical results: zero-shot gets most tickets wrong (often 0–2 of 5), CoT does about as badly (with visible reasoning), and few-shot gets all 5 right. CoT adds **auditability**, but not **accuracy** when the problem is missing domain knowledge. Only few-shot — which transfers the company's actual rules through examples — closes the gap.
  
 <br><br>
  
@@ -305,10 +305,16 @@ You should see: zero-shot (~2/5), CoT (~2/5 — same answers, but with visible r
  
 <br><br>
  
-**Step 9 (Optional) — Test your adversarial ticket.** Paste your tricky ticket and ask:
+**Step 9 (Optional) — Test your adversarial ticket.** Go back to the conversation where you ran Step 5, so the AI still has the company examples. Paste this, with your ticket at the end:
  
 ```
-Classify this ticket using all three approaches (zero-shot, CoT with the reasoning steps from Step 4, and few-shot with the company examples). Show each approach's classification side by side.
+Classify the ticket below three ways, each as P1-Critical, P2-High, P3-Medium, or P4-Low:
+1. Zero-shot: ignore the company examples and use general industry practice.
+2. CoT: reason through these steps first - the actual issue, the blast radius, data/security/revenue impact, any workaround - then assign a priority.
+3. Few-shot: use the company examples from earlier in this conversation.
+Show the three classifications side by side.
+
+Ticket: [paste your tricky ticket here]
 ```
  
 Which technique handled your adversarial ticket best?
@@ -425,7 +431,7 @@ That last point is minor here but matters more elsewhere: constraints that work 
 **Step 6 — Make the AI self-validate.** Now ask the AI to check its own work:
  
 ```
-Review all 5 changelog entries you generated. For each one, check against these rules and report any violations:
+Review all 5 changelog entries you generated. Answer in plain text, not JSON. For each entry, check it against these rules and list any violations:
 1. Valid JSON that parses without errors?
 2. All required fields present with correct types?
 3. Title under 10 words, sentence case, no period?
@@ -488,7 +494,7 @@ Then run it again with the schema also sent to Ollama's `format` field:
 python prompting/structured/changelog_structured.py --mode schema
 ```
 
-Both runs end with a check in code (Pydantic) that prints PASS or FAIL. Compare them: prompt-only output may come back wrapped in markdown fences, with an extra field, or with a value that isn't on the allowed list. Schema mode removes those failures. It still can't make the *content* right (a wrong `type` that is still a valid choice passes), which is why the prompt still matters. Open `prompting/structured/changelog_structured.py` to see the schema as a Pydantic class.
+Both runs use the same settings and end with a check in code (Pydantic) that prints PASS or FAIL. Compare them: prompt-only output may come back wrapped in markdown fences, with an extra field, or with a value that isn't on the allowed list. If prompt mode passes, run it once or twice more — it won't pass every time. Schema mode removes those failures. It still can't make the *content* right (a wrong `type` that is still a valid choice passes), which is why the prompt still matters. Open `prompting/structured/changelog_structured.py` to see the schema as a Pydantic class.
 
 <br><br>
 
@@ -927,7 +933,7 @@ def action_items_prompt(text: str) -> str:
  
 <br><br>
  
-**Step 8 - Run again.** Save the file and restart the server. Back in the client (no restart needed), the prompt list now includes `action_items` — the client asks the server for its prompt list on every turn, so it finds new prompts without any change to its code. Enter `action_items` and paste a paragraph of meeting notes as in the sample below, or make some up.
+**Step 8 - Run again.** Save the file and restart the server. Back in the client (no restart needed), enter `action_items`. The list shown at the prompt may still be the old one, but the client asks the server again when you enter a name, so it finds the new prompt without any change to its code. After `action_items`, and paste a paragraph of meeting notes as in the sample below, or make some up.
  
 ```
 action_items

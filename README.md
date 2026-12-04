@@ -19,6 +19,8 @@ Click here ➡️  [![Open in GitHub Codespaces](https://github.com/codespaces/b
 
 This will run for a long time while it gets everything ready.
 
+If VS Code asks **"Do you trust the authors of the files in this folder?"**, click **Trust Folder & Continue**. The setup scripts and the terminal can't run until you do.
+
 After the initial startup, it will run a script to setup the python environment and install needed python pieces. This will take several more minutes to run. It will look like this while this is running.
 
 ![Final prep](./images/prompt-accel3.png?raw=true "Final prep")
@@ -45,5 +47,7 @@ pip install --force-reinstall -r requirements.txt
 ```
 
   Then re-run `python mcp_server.py`. Codespaces created from the current repo do not hit this.
+
+- **Model calls fail after you reopen a stopped codespace** — Ollama may not have restarted. Run `bash scripts/post_attach_ollama.sh` in the terminal, wait for the warmup to finish, then continue.
 
 - **The first model call is slow (Labs 2, 3, 5, 6 codespace steps)** — `granite4:3b` is loading. Later calls in the same session are fast.

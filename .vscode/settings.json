@@ -1,0 +1,4 @@
+{
+    // Hide the built-in AI chat so lab commands are not typed into it by mistake
+    "chat.disableAIFeatures": true
+}

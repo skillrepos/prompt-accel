@@ -80,14 +80,17 @@ Output ONLY the JSON object."""
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["prompt", "schema"], default="schema")
+    ap.add_argument("--temperature", type=float, default=0.8,
+                    help="same for both modes; 0.8 is a typical chat setting")
     args = ap.parse_args()
 
     schema = Changelog.model_json_schema() if args.mode == "schema" else None
-    print(f"Mode: {args.mode}  (schema sent to Ollama: {'yes' if schema else 'no'})")
+    print(f"Mode: {args.mode}  (schema sent to Ollama: {'yes' if schema else 'no'}, "
+          f"temperature {args.temperature})")
     print("Calling the model... (can take a minute on CPU)\n")
 
     raw = chat([{"role": "user", "content": PROMPT}],
-               temperature=0.0, num_predict=1500, format=schema)
+               temperature=args.temperature, num_predict=1500, format=schema)
     print("--- Raw model output ---")
     print(raw.strip())
     print("\n--- Checked in code (Pydantic) ---")

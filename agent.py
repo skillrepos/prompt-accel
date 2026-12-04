@@ -61,7 +61,7 @@ TOOLS = {
 }
 
 # ── 4. LLM client ───────────────────────────────────────────────────────────
-llm = ChatOllama(model="granite4:3b", temperature=0.0)
+llm = ChatOllama(model="granite4:3b", temperature=0.0, stop=["Observation:"])
 
 # ── 5. System prompt ────────────────────────────────────────────────────────
 SYSTEM = textwrap.dedent("""
@@ -114,15 +114,13 @@ def run(question: str) -> str:
         # Get AI's next step
         reply = llm.invoke(messages)
         response = reply.content.strip()
+
+        # A tool call comes first. If the model also wrote an Observation or a
+        # Final answer after it, that text is made up - drop it and run the tool.
+        if "Action:" in response and "Args:" in response:
+            response = response.split("Observation:")[0].split("Final:")[0].strip()
         print(response + "\n")
 
-        # Check if AI is done
-        if "Final:" in response:
-            # Extract and return the final answer
-            final = response.split("Final:")[1].strip()
-            return final
-
-        # Parse and execute the tool call
         if "Action:" in response and "Args:" in response:
             try:
                 # Extract action and args
@@ -153,6 +151,9 @@ def run(question: str) -> str:
             except Exception as e:
                 print(f"⚠️  Error executing tool: {e}\n")
                 break
+        elif "Final:" in response:
+            # No tool call - the model is done
+            return response.split("Final:")[1].strip()
         else:
             print("⚠️  AI response missing Action/Args format\n")
             print(f"Expected format:\nThought: ...\nAction: <tool_name>\nArgs: <json>\n")

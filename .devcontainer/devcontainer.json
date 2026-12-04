@@ -29,6 +29,7 @@
                  "editor.inlineSuggest.enabled": false,
                  "github.copilot.inlineSuggest.enable": false,
                  "github.copilot.chat.enable": false,
+                 "chat.disableAIFeatures": true,
                  "github.copilotChat.showInExplorer": false,
                  "workbench.startupEditor": "readme", 
                  // Open Markdown files in preview mode by default
