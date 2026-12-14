@@ -2,7 +2,7 @@
 ## Mastering the Techniques, Patterns, and Strategies Behind High-Performance AI Prompting
  
 ## Session labs 
-## Revision 7.2 - 12/14/26
+## Revision 7.3 - 12/14/26
  
 ## How to Use These Labs
  
@@ -474,28 +474,12 @@ Notice the refinement: "For trivial fixes, 1 sentence is acceptable" — that's 
 **Step 8 — Review the combined output.** Did the single production prompt produce clean results for all 5 entries — including the edge cases? Is anything listed in `corrections`? Compare this to the multi-step process from Steps 4-6.
  
 <br><br>
- 
-**Step 9 (Codespace) — Let the API enforce the schema.** Everything so far *asked* the model for valid JSON. Current APIs (and Ollama) can also *force* it: you pass the JSON schema with the request, and the model can only produce output that fits. In the codespace terminal, run the Step 7 task against the local model with the schema described only in the prompt:
 
-```
-python prompting/structured/changelog_structured.py --mode prompt
-```
-
-Then run it again with the schema also sent to Ollama's `format` field:
-
-```
-python prompting/structured/changelog_structured.py --mode schema
-```
-
-Both runs use the same settings and end with a check in code (Pydantic) that prints PASS or FAIL. Compare them: prompt-only output may come back wrapped in markdown fences, with an extra field, or with a value that isn't on the allowed list. If prompt mode passes, run it once or twice more — it won't pass every time. Schema mode removes those failures. It still can't make the *content* right (a wrong `type` that is still a valid choice passes), which is why the prompt still matters. Open `prompting/structured/changelog_structured.py` to see the schema as a Pydantic class.
-
-<br><br>
-
-**Step 10 (Optional) — Apply to your own work.** Think of a structured output you need at work — a status report, an incident summary, a meeting recap, a product review. Design a production prompt for it with all three layers: schema, constraints, and self-validation. Test it with both typical and edge-case inputs.
+**Step 9 (Optional) — Apply to your own work.** Think of a structured output you need at work — a status report, an incident summary, a meeting recap, a product review. Design a production prompt for it with all three layers: schema, constraints, and self-validation. Test it with both typical and edge-case inputs.
  
 <br><br>
  
-**Step 11 — Reflect.** You built three layers in the prompt: schema, constraints, and self-validation. The schema solves "can a script read this?" Constraints solve "will the data be reliable?" Self-validation solves "will it catch its own mistakes?" Step 9 added a fourth layer outside the prompt: the API enforces the schema and code validates the result. In production you use all four — the prompt asks, the code enforces — and you stress-test with edge cases before deploying.
+**Step 10 — Reflect.** You built three layers in the prompt: schema, constraints, and self-validation. The schema solves "can a script read this?" Constraints solve "will the data be reliable?" Self-validation solves "will it catch its own mistakes?"  In production you use all three — the prompt asks, the code enforces — and you stress-test with edge cases before deploying.
  
 <br><br>
  
