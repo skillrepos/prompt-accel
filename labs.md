@@ -2,7 +2,7 @@
 ## Mastering the Techniques, Patterns, and Strategies Behind High-Performance AI Prompting
  
 ## Session labs 
-## Revision 7.0 - 12/04/26
+## Revision 7.1 - 12/14/26
  
 ## How to Use These Labs
  
@@ -154,6 +154,7 @@ This is measuring **consistency** — a key quality metric.
 ### Steps
  
 <br>
+
 **Step 1 — Predict, then test.** Read this ticket:
  
 > "Hey, just wanted to let you know that Competitor X released a feature similar to your dashboard. I'm still happy with your product, but thought you'd want to know!"
@@ -352,6 +353,7 @@ Key takeaway: CoT improves *how* the AI reasons but can't teach it rules it does
 ### Steps
  
 <br>
+
 **Step 1 — Generate, then break.** Paste this deliberately vague prompt:
  
 ```
@@ -523,6 +525,7 @@ Both runs use the same settings and end with a check in code (Pydantic) that pri
 ### Steps
  
 <br>
+
 **Step 1 — Generic baseline.** Paste this prompt:
  
 ```
@@ -676,6 +679,7 @@ Notice the two additions: the **incentive frame** at the top signals high stakes
 ### Steps
  
 <br>
+
 **Step 1 — Run the working agent.** In the Codespace terminal, run:
  
 ```
@@ -835,6 +839,7 @@ It also registers a small **resource** that tells the client which model to use 
 ### Steps
  
 <br>
+
 **Step 1 — Start the MCP server.** In the first terminal, run:
  
 ```
