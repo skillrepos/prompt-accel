@@ -2,7 +2,7 @@
 ## Mastering the Techniques, Patterns, and Strategies Behind High-Performance AI Prompting
  
 ## Session labs 
-## Revision 7.1 - 12/14/26
+## Revision 7.2 - 12/14/26
  
 ## How to Use These Labs
  
@@ -321,16 +321,6 @@ Ticket: [paste your tricky ticket here]
  
 Which technique handled your adversarial ticket best?
  
-<br><br>
- 
-**Step 10 (Codespace) — Score the prompts in code.** Step 7's scorecard was filled in by eye. In production you score prompts automatically against known-correct answers (a "golden set"). In the codespace terminal, run:
-
-```
-python prompting/evals/ticket_eval.py
-```
-
-The script sends the zero-shot and few-shot prompts to the local model twice each and compares every answer to the company policy. Look at the summary at the end: does the few-shot average beat zero-shot? Do the two runs of the same prompt agree? Re-run with `--runs 3` if you have time. This is the same golden-set idea the deck calls an eval — your Step 7 table, turned into a repeatable test.
-
 <br><br>
 
 Key takeaway: CoT improves *how* the AI reasons but can't teach it rules it doesn't know — it "knows" standard industry practice, not *your* company's unique priorities. Few-shot teaches those directly through examples. In production, combine both: few-shot to teach the rules, plus CoT to make every decision auditable.
