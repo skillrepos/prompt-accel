@@ -34,6 +34,7 @@ Labs 5-6 are designed to be done in the codespace environment. Labs 2 and 3 also
 ### Steps
  
 <br>
+
 **Step 1 — Establish a baseline.** Paste this vague prompt into your AI chat and note the response:
  
 ```
