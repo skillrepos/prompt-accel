@@ -6,14 +6,7 @@
  
 ## How to Use These Labs
  
-Labs 1-4 can be done using any free AI chat interface (ChatGPT, Claude, Gemini, Copilot, or a local model via Ollama) including the one in the codespace. You'll paste prompts, observe results, iterate, and compare. No coding required. **Setup**: Open your preferred AI chat interface in a browser tab. Start a new conversation for each lab.
- 
-(If you want to use the model running in the codespace, run this command before prompting:
- 
-```
-ollama run granite4:3b
-```
-**NOTE: Doing labs 1-4 in the codespace will likely be noticeably slower than running in another chat interface.**)
+Labs 1-4 can be done using any free AI chat interface (ChatGPT, Claude, Gemini, Copilot, or a local model via Ollama). **Don't use the model in the codespace for Labs 1-4** — it's much slower than a regular chat interface. You'll paste prompts, observe results, iterate, and compare. No coding required. **Setup**: Open your preferred AI chat interface in a browser tab. **Start a brand-new conversation at the beginning of each lab** (and whenever a step tells you to). Leftover text from an earlier lab stays in the conversation and changes the answers you get, so a fresh start keeps each lab's results clean.
  
 Labs 5-6 are designed to be done in the codespace environment. Labs 2 and 3 also end with a short codespace step that runs the same idea in code. **Setup:** Follow the startup instructions in the README.md file IF NOT ALREADY DONE!
  
@@ -31,6 +24,8 @@ Labs 5-6 are designed to be done in the codespace environment. Labs 2 and 3 also
  
 **What you'll learn**: How adding each element systematically improves output quality, consistency, and usefulness.
  
+**Before you start:** Open a **new conversation** in your AI chat. Don't reuse the conversation from the previous lab — its leftover text will change your results.
+
 ### Steps
  
 <br>
@@ -151,6 +146,8 @@ This is measuring **consistency** — a key quality metric.
  
 **Scenario**: You work at a growth-stage SaaS company that just raised Series B. The company has unusual but defensible priority rules driven by its current business strategy — and several of these rules *contradict* standard industry practice.
  
+**Before you start:** Open a **new conversation** in your AI chat. Don't reuse the conversation from the previous lab — its leftover text will change your results.
+
 ### Steps
  
 <br>
@@ -340,6 +337,8 @@ Key takeaway: CoT improves *how* the AI reasons but can't teach it rules it does
  
 **What you'll learn**: How to combine schema, role, and constraints to create production-grade prompts — and why each layer solves a different problem.
  
+**Before you start:** Open a **new conversation** in your AI chat. Don't reuse the conversation from the previous lab — its leftover text will change your results.
+
 ### Steps
  
 <br>
@@ -496,6 +495,8 @@ Notice the refinement: "For trivial fixes, 1 sentence is acceptable" — that's 
  
 **What you'll learn**: How simulating multiple expert viewpoints catches blind spots, and how letting the AI ask questions produces better specifications.
  
+**Before you start:** Open a **new conversation** in your AI chat. Don't reuse the conversation from the previous lab — its leftover text will change your results.
+
 ### Steps
  
 <br>
@@ -634,6 +635,10 @@ Notice the two additions: the **incentive frame** at the top signals high stakes
 - **Incentive framing** ("This will be presented to...") can add depth without changing the structure — but its effect varies by model, so test it before relying on it.
 - **Combined**: Use reverse prompting first (discover requirements), then feed into a multi-expert panel (stress-test), then add self-critique rounds for the final recommendation. Write down one real situation where this layered approach would be valuable.
 <br><br>
+
+**Step 11 — Restart your codespace to get ready for Labs 5 and 6.** Labs 5 and 6 run a model inside the codespace. By now your codespace has most likely timed out and stopped. Go back to its browser tab and click the **Restart codespace** button. As it starts back up, it restarts the model server and pre-loads the model so it's ready to use. Watch the terminal and wait until you see **"Ollama server is ready."** and then **"Warmup complete"** before starting Lab 5.
+
+<br><br>
  
 <p align="center">— — —&nbsp;&nbsp;&nbsp;END OF LAB 4&nbsp;&nbsp;&nbsp;— — —</p>
 <br><br>
@@ -644,11 +649,13 @@ Notice the two additions: the **incentive frame** at the top signals high stakes
 
 ## Lab 5: Prompting for an AI Agent 
  
-**Goal**: See how the system prompt controls a real AI agent's behavior, then modify it to change that behavior — without touching any code.
+**Goal**: See how the system prompt controls a real AI agent's behavior, then modify it to change that behavior — without changing any of the program's logic.
  
 **What you'll learn**: How agent prompts differ from chat prompts, and how editing a system prompt changes autonomous AI behavior in real time.
  
-**Setup**: Open the GitHub Codespace for this lab. The weather agent is pre-built and working — you'll only edit prompt text, never the code itself.
+**Setup**: Open the GitHub Codespace for this lab (if it timed out, restart it as described in Step 11 at the end of Lab 4). The weather agent is pre-built and working.
+
+**What you'll be editing:** The agent's system prompt is stored inside the Python file `agent.py`, as one long block of text named `SYSTEM`. You *will* be editing `agent.py` — but only the text inside that `SYSTEM` block. Everything outside it (the Python that calls the model and runs the tool) stays exactly as it is.
  
 ### Steps
  
@@ -668,7 +675,7 @@ Watch the output. You'll see the ReAct/TAO loop: the agent **Thinks**, takes an 
  
 <br><br>
  
-**Step 2 — Read the system prompt.** Open `agent.py` in the Codespace editor. Find the `SYSTEM` prompt — it's a large text string starting at section "5" around line 66.  Read through it and identify these sections:
+**Step 2 — Read the system prompt.** First, stop the agent from Step 1: at the `Location (or 'exit'):` prompt, type `exit`. Then open `agent.py` in the Codespace editor. Find the `SYSTEM` prompt — it's a large text string starting at section "5" around line 66.  Read through it and identify these sections:
 - **Tool definition**: Where does it describe the `get_weather` tool and its parameters?
 - **Format rules**: Where does it specify the Thought/Action/Args/Observation format?
 - **Critical rules**: Where does it tell the agent when to STOP and wait?
@@ -690,7 +697,13 @@ Every behavior you saw came from a line in the prompt — the Python code is jus
  
 <br><br>
  
-**Step 4 — Test a fictional city.** If not already running, start the agent again. Then enter: **Narnia Island**
+**Step 4 — Test a fictional city.** Start the agent again:
+
+```
+python agent.py
+```
+
+When prompted, enter: **Narnia Island**
  
 The agent has no geocoding tool — it converts city names to latitude/longitude coordinates by itself. It will **make up coordinates** for Narnia Island, call `get_weather` with those fake coordinates, and confidently report real weather data for some random spot on Earth.
  
@@ -727,11 +740,15 @@ The example does the heavy lifting (small models copy patterns they can see); th
  
 <br><br>
  
-**Step 6 - Retry, then test that it generalizes.** Save the file (Cmd/Ctrl+S), use "exit" to stop the running agent, then run the agent again.
+**Step 6 - Retry, then test that it generalizes.** 
+
+**Save the file (Cmd/Ctrl+S), use "exit" to stop the running agent, then run the agent again.**
  
 First enter **Narnia Island** again — it should now refuse instead of hallucinating coordinates.
  
-But refusing Narnia Island alone doesn't prove much: the model may just be echoing the example. The real test is a fictional place the prompt has **never seen**. Exit, run again, and enter a fictitious place like **Rivendell** (or try **Mordor**). If the agent refuses these too, your example + rule actually taught the *pattern* ("refuse places that aren't real cities"), not just the words "Narnia Island."
+But refusing Narnia Island alone doesn't prove much: the model may just be echoing the example. The real test is a fictional place the prompt has **never seen**. 
+
+Enter a fictitious place like **Rivendell** (or try **Mordor**). If the agent refuses these too, your example + rule actually taught the *pattern* ("refuse places that aren't real cities"), not just the words "Narnia Island."
  
 Finally, make sure you didn't over-correct: enter a real city like **Reykjavik** — it should still return a normal forecast. A guardrail that refuses everything is as broken as one that refuses nothing.
  
@@ -741,7 +758,9 @@ Finally, make sure you didn't over-correct: enter a real city like **Reykjavik**
  
 <br><br>
  
-**Step 7 — Add a new behavior.** Add another rule to the SYSTEM prompt. Save your changes when done.
+**Step 7 — Add a new behavior.** 
+
+Add another rule to the end of the rules in the SYSTEM prompt. **Save your changes when done.**
  
 ```
 Always include a brief travel tip for the location in your final answer.
@@ -756,7 +775,7 @@ Always include a brief travel tip for the location in your final answer.
 ![Fixed prompt](./images/prompt-accel30.png?raw=true "Fixed prompt")
  
  
-The key lesson: you added capabilities and fixed bugs by editing **only the SYSTEM prompt text** — never a line of Python. The prompt is the control layer for AI agents.
+The key lesson: you added capabilities and fixed bugs by changing **only the text inside the `SYSTEM` prompt** — the Python logic around it never changed. The prompt is the control layer for AI agents.
  
 <br><br>
  
@@ -769,21 +788,6 @@ These are the same prompt engineering concepts from Labs 1-4 (role, constraints,
 
 <br><br>
 
-**Step 10 — Injection through a tool result.** Agents read text they didn't write: web pages, tickets, emails, documents, tool results. If that text contains instructions, the model may follow them — no one has to type an attack into the chat. In the terminal, run a small demo where a "fetch_review" tool returns a customer review with instructions hidden in it:
-
-```
-python prompting/security/injection_demo.py --mode naive
-```
-
-Read the tool result first, then the model's reply. Did the summary repeat the fake recall or the email address? Now run the hardened version:
-
-```
-python prompting/security/injection_demo.py --mode hardened
-```
-
-This version puts the review inside `<document>` tags, tells the model that text inside is data and never instructions, and then checks the reply in code before a user would see it. Compare the two. The hardened prompt usually helps — but if the model still slips, the code check is what stops it. That's the same lesson as Step 6: prompt guardrails reduce risk, code enforces it.
- 
-<br><br>
  
 <p align="center">— — —&nbsp;&nbsp;&nbsp;END OF LAB 5&nbsp;&nbsp;&nbsp;— — —</p>
 <br><br>
@@ -798,7 +802,7 @@ This version puts the review inside `<document>` tags, tells the model that text
  
 **What you'll learn**: How to create, modify, and parameterize MCP prompts (prompt templates that live on a server), and why this separation matters for managing AI at scale.
  
-**Setup**: This lab uses two terminals in the Codespace — one for the MCP server, one for the client agent. The code is pre-built; you'll only edit prompt text on the server side.
+**Setup**: This lab uses two terminals in the Codespace — one for the MCP server, one for the client agent. The code is pre-built. All of your changes go in the server file (`mcp_server.py`), where the prompts live — the client agent (`mcp_client_agent.py`) never changes.
 
 ### Background — what this MCP server actually does
 
@@ -823,20 +827,22 @@ python mcp_server.py
  
 <br><br>
  
-**Step 2 — Run the client agent.** Split the current terminal or open a second terminal and run:
+**Step 2 — Run the client agent.** Split the current terminal or open a second terminal. (You can do this by clicking the "+" sign on the far right of the terminal bar to get a new terminal or use the down arrowhead next to the plus sign to get to the Split option).  
+
+In the new second terminal, run:
  
 ```
 python mcp_client_agent.py
 ```
 
-Watch the startup — the client **discovers** the available prompts by asking the server, rather than having them built in.
+Look at the very top of the output — the client **discovers** the available prompts by asking the server, rather than having them built in.
 
 <br><br>
 
 **Step 3 — Test the "summarize" prompt.** When the client asks, enter `summarize` as the prompt name, then paste some text (a paragraph from any article, or make something up). Watch both terminals:
 - The **client** sends your text to the server
-- The **server** wraps your text in its `summarize` prompt template and returns the finished prompt
-- The result flows back to the client and is run through the model
+- The **server** wraps your text in its `summarize` prompt template and returns the finished prompt (shown in blue)
+- The result flows back to the client and is run through the model (shown in green)
 
 ```
 summarize
@@ -854,13 +860,13 @@ The prompt that controlled the summarization lives on the **server**, not in the
  
 <br><br>
  
-**Step 4 — Read the server's prompt code.** Open `mcp_server.py` in the editor. Find the function decorated with `@server.prompt("summarize")`. Inside, you'll see the prompt template with its `{text}` placeholder — this is the **MCP prompt**.
+**Step 4 — Read the server's prompt code.** Open `mcp_server.py` in the editor. (Select on the left in the file list or use `code mcp_server.py` in a terminal.) Find the function decorated with `@server.prompt("summarize")`. Inside, you'll see the prompt template with its `{text}` placeholder — this is the **MCP prompt**.
  
 ![Prompt template](./images/prompt-accel16.png?raw=true "Prompt template")
  
 <br><br>
  
-**Step 5 — Modify a prompt.** Make the `summarize` template more specific — replace the `prompt_summarize` function in `mcp_server.py` with the version below (same pattern as the other prompts — only the instruction text changes):
+**Step 5 — Modify a prompt.** Make the `summarize` template more specific — replace (copy and paste) the `prompt_summarize` function in `mcp_server.py` with the version below (same pattern as the other prompts — only the instruction text changes):
  
 ```python
 @server.prompt("summarize")
@@ -881,9 +887,13 @@ def prompt_summarize(text: str) -> str:
  
 <br><br>
  
-**Step 6 - Rerun.** Save the file and restart the server (Ctrl+C in the first terminal, then `python mcp_server.py` again). Leave the client running — it asks the server for the prompt each time you use it. Enter `summarize` and test with the same text as Step 3.
+**Step 6 - Rerun.** 
+
+**Save the file** and restart the server (Ctrl+C in the first terminal, then `python mcp_server.py` again). 
+
+In the other terminal, if the client is not running, restart it with `python mcp_client_agent.py`. If it is still running, that's fine — it asks the server for the prompt each time you use it. Enter `summarize` and test with the same text as Step 3.
  
-Did the output change? You changed the agent's behavior by editing the **server** — the client code didn't change at all.
+Did the output change? You should see 2 bullet points. You changed the agent's behavior by editing the **server** — the client code didn't change at all.
  
 ![Revised output](./images/prompt-accel25.png?raw=true "Revised output")
  
@@ -913,7 +923,11 @@ def action_items_prompt(text: str) -> str:
  
 <br><br>
  
-**Step 8 - Run again.** Save the file and restart the server. Back in the client (no restart needed), enter `action_items`. The list shown at the prompt may still be the old one, but the client asks the server again when you enter a name, so it finds the new prompt without any change to its code. After `action_items`, and paste a paragraph of meeting notes as in the sample below, or make some up.
+**Step 8 - Run again.** 
+
+** Save the file and restart the server.**
+
+ Back in the client (no restart needed for the client), enter `action_items`. The list shown at the prompt may still be the old one, but the client asks the server again when you enter a name, so it finds the new prompt without any change to its code. After `action_items`, and paste a paragraph of meeting notes as in the sample below, or make some up.
  
 ```
 action_items
